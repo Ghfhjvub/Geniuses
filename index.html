@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🎮 العباقره | The Geniuses Quiz</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1; --primary-light: #818cf8; --secondary: #f59e0b;
+            --success: #10b981; --danger: #ef4444; --bg: #f8fafc;
+            --card-bg: #ffffff; --text: #1e293b; --text-sec: #64748b;
+            --border: #e2e8f0; --shadow: 0 4px 20px rgba(0,0,0,0.08);
+            --radius: 16px; --header-h: 70px;
+        }
+        [data-theme="dark"] {
+            --bg: #0f172a; --card-bg: #1e293b; --text: #f1f5f9;
+            --text-sec: #94a3b8; --border: #334155;
+            --shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
+        body {
+            background: var(--bg); color: var(--text);
+            height: 100vh; height: 100dvh; overflow: hidden;
+            display: flex; flex-direction: column;
+            transition: background 0.3s, color 0.3s;
+        }
+        .header {
+            height: var(--header-h);
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white; display: flex; justify-content: space-between;
+            align-items: center; padding: 0 20px; flex-shrink: 0; z-index: 100;
+        }
+        .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.5rem; }
+        .logo i { animation: bounce 2s infinite; }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-5px) rotate(-10deg); }
+        }
+        .header-right { display: flex; align-items: center; gap: 12px; }
+        .stat-badge {
+            display: flex; align-items: center; gap: 6px;
+            background: rgba(255,255,255,0.2);
+            padding: 6px 12px; border-radius: 50px; font-size: 0.9rem; font-weight: 600;
+        }
+        .icon-btn {
+            background: rgba(255,255,255,0.2); border: none; color: white;
+            width: 40px; height: 40px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; font-size: 1.2rem; transition: 0.3s;
+        }
+        .icon-btn:hover { background: rgba(255,255,255,0.3); }
+
+        .pages-container {
+            flex: 1; overflow: hidden; position: relative; padding: 15px;
+        }
+        .page {
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            display: none; flex-direction: column; padding: 15px;
+            animation: fadePage 0.3s ease;
+        }
+        .page.active { display: flex; }
+        @keyframes fadePage {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* START PAGE */
+        .start-content {
+            display: flex; flex-direction: column; align-items: center;
+            justify-content: center; height: 100%; gap: 20px; text-align: center;
+        }
+        .start-title {
+            font-size: 2.5rem; font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .start-desc { color: var(--text-sec); font-size: 1.1rem; max-width: 500px; line-height: 1.6; }
+        .levels-container {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+            width: 100%; max-width: 500px;
+        }
+        .level-card {
+            background: var(--card-bg); border: 3px solid var(--border);
+            border-radius: var(--radius); padding: 15px 10px;
+            cursor: pointer; transition: all 0.3s; text-align: center; position: relative;
+        }
+        .level-card:hover { transform: translateY(-5px); border-color: var(--primary); }
+        .level-card.locked { opacity: 0.5; cursor: not-allowed; }
+        .level-card.locked:hover { transform: none; border-color: var(--border); }
+        .level-card.current { border-color: var(--primary); background: rgba(99,102,241,0.05); }
+        .level-card.completed { border-color: var(--success); background: rgba(16,185,129,0.05); }
+        .level-icon { font-size: 2rem; margin-bottom: 8px; }
+        .level-name { font-weight: 700; font-size: 1.1rem; }
+        .start-btn {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white; border: none; padding: 15px 40px; border-radius: 50px;
+            font-size: 1.2rem; font-weight: 700; cursor: pointer; transition: all 0.3s;
+            display: flex; align-items: center; gap: 10px; margin-top: 10px;
+        }
+        .start-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(99,102,241,0.4); }
+        .start-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+        /* QUESTION PAGE */
+        .question-wrapper { display: flex; flex-direction: column; height: 100%; }
+        .q-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px 0; margin-bottom: 10px; border-bottom: 2px solid var(--border);
+        }
+        .q-counter {
+            background: var(--primary); color: white; width: 40px; height: 40px;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700;
+        }
+        .timer-box {
+            display: flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 50px;
+            font-weight: 700; font-size: 1.1rem; background: var(--success); color: white;
+            transition: all 0.3s;
+        }
+        .timer-box.warning { background: var(--danger); animation: pulse 0.5s infinite; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+        .lives-row { display: flex; gap: 4px; }
+        .heart { color: var(--danger); font-size: 1.3rem; transition: 0.3s; }
+        .heart.lost { opacity: 0.2; transform: scale(0.8); }
+        .q-body {
+            flex: 1; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; gap: 15px;
+        }
+        
+        /* Question Animations */
+        .q-text { font-size: 1.4rem; font-weight: 700; text-align: center; line-height: 1.6; padding: 10px; }
+        .q-text.slide-out { animation: slideOut 0.3s ease forwards; }
+        .q-text.slide-in { animation: slideIn 0.4s ease forwards; }
+        
+        @keyframes slideOut {
+            from { opacity: 1; transform: translateX(0); }
+            to { opacity: 0; transform: translateX(100px); }
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-100px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes slideOutLeft {
+            from { opacity: 1; transform: translateX(0); }
+            to { opacity: 0; transform: translateX(-100px); }
+        }
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(100px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 600px; }
+        .option-btn {
+            background: var(--card-bg); border: 3px solid var(--border); border-radius: 12px;
+            padding: 15px; display: flex; align-items: center; gap: 12px; cursor: pointer;
+            transition: all 0.3s; font-weight: 500; font-size: 1rem;
+        }
+        .option-btn:hover:not(.disabled) { border-color: var(--primary); transform: translateY(-2px); }
+        .option-btn.correct { border-color: var(--success); background: rgba(16,185,129,0.1); animation: pop 0.4s; }
+        .option-btn.wrong { border-color: var(--danger); background: rgba(239,68,68,0.1); animation: shake 0.4s; }
+        .option-btn.disabled { pointer-events: none; opacity: 0.7; }
+        .option-btn.hidden { opacity: 0; pointer-events: none; transform: scale(0.8); }
+        @keyframes pop { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+        .opt-letter {
+            background: var(--primary); color: white; width: 32px; height: 32px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; font-size: 0.9rem;
+        }
+        .help-row { display: flex; gap: 10px; margin-top: 10px; }
+        .help-btn {
+            flex: 1; padding: 10px; background: var(--card-bg); border: 2px solid var(--secondary);
+            border-radius: 12px; cursor: pointer; display: flex; flex-direction: column;
+            align-items: center; gap: 4px; transition: 0.3s; font-weight: 600;
+        }
+        .help-btn:hover:not(:disabled) { background: var(--secondary); color: white; }
+        .help-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .help-btn i { font-size: 1.3rem; }
+
+        /* COMPLETE PAGE */
+        .complete-content {
+            display: flex; flex-direction: column; align-items: center;
+            justify-content: center; height: 100%; text-align: center; gap: 15px;
+        }
+        .trophy-icon { font-size: 4rem; animation: bounce 1.5s infinite; }
+        .comp-title { font-size: 1.8rem; color: var(--success); font-weight: 700; }
+        .stats-box { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 300px; }
+        .stat-item { background: var(--card-bg); padding: 12px; border-radius: 12px; text-align: center; }
+        .stat-num { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+        .stat-lbl { font-size: 0.8rem; color: var(--text-sec); }
+        .reward-box {
+            background: linear-gradient(135deg, var(--secondary), #fbbf24); color: white;
+            padding: 10px 25px; border-radius: 50px; font-weight: 700;
+            display: flex; align-items: center; gap: 8px; animation: bounce 1s infinite;
+        }
+        .comp-btn {
+            background: linear-gradient(135deg, var(--success), #34d399); color: white;
+            border: none; padding: 12px 30px; border-radius: 50px;
+            font-size: 1.1rem; font-weight: 700; cursor: pointer; transition: 0.3s; margin-top: 5px;
+        }
+        .comp-btn:hover { transform: translateY(-3px); }
+        .home-btn {
+            background: transparent; border: 2px solid var(--primary); color: var(--primary);
+            padding: 10px 25px; border-radius: 50px; font-weight: 600;
+            cursor: pointer; transition: 0.3s; margin-top: 5px;
+        }
+        .home-btn:hover { background: var(--primary); color: white; }
+
+        /* GAME OVER PAGE */
+        .over-content {
+            display: flex; flex-direction: column; align-items: center;
+            justify-content: center; height: 100%; text-align: center; gap: 15px;
+        }
+        .over-icon { font-size: 4rem; }
+        .over-title { font-size: 1.8rem; color: var(--danger); font-weight: 700; }
+        .over-text { color: var(--text-sec); }
+        .retry-btn {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white; border: none; padding: 12px 30px; border-radius: 50px;
+            font-size: 1.1rem; font-weight: 700; cursor: pointer; transition: 0.3s;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .retry-btn:hover { transform: translateY(-3px); }
+
+        /* VICTORY MODAL */
+        .victory-modal {
+            display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.8); z-index: 1000;
+            justify-content: center; align-items: center; padding: 20px;
+        }
+        .victory-modal.active { display: flex; animation: fadeIn 0.4s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .victory-box {
+            background: var(--card-bg); border-radius: 24px; padding: 30px;
+            width: 100%; max-width: 400px; text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3); animation: slideUp 0.4s;
+            border: 4px solid var(--secondary);
+        }
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .victory-icon { font-size: 4rem; margin-bottom: 15px; animation: bounce 1s infinite; }
+        .victory-title { font-size: 1.8rem; color: var(--success); font-weight: 800; margin-bottom: 10px; }
+        .victory-text { color: var(--text-sec); margin-bottom: 20px; line-height: 1.6; }
+        .whatsapp-btn {
+            background: #25D366; color: white; border: none; padding: 15px 30px;
+            border-radius: 50px; font-size: 1.1rem; font-weight: 700;
+            cursor: pointer; transition: 0.3s; display: flex; align-items: center;
+            justify-content: center; gap: 10px; width: 100%; margin-bottom: 10px;
+        }
+        .whatsapp-btn:hover { transform: scale(1.05); box-shadow: 0 10px 30px rgba(37,211,102,0.4); }
+        .victory-close {
+            background: var(--border); color: var(--text); border: none;
+            padding: 10px 25px; border-radius: 50px; cursor: pointer;
+            font-weight: 600; transition: 0.3s;
+        }
+        .victory-close:hover { background: var(--primary); color: white; }
+
+        /* MENU MODAL */
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5); z-index: 500;
+            justify-content: center; align-items: center; padding: 20px;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-box {
+            background: var(--card-bg); border-radius: var(--radius); padding: 25px;
+            width: 100%; max-width: 350px; box-shadow: var(--shadow); animation: slideUp 0.3s;
+        }
+        .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .modal-head h3 { color: var(--primary); }
+        .close-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-sec); }
+        .setting-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px; margin-bottom: 8px; background: var(--bg);
+            border-radius: 10px; cursor: pointer;
+        }
+        .setting-item:hover { background: var(--primary); color: white; }
+        .setting-item span { display: flex; align-items: center; gap: 10px; font-weight: 500; }
+        .setting-item i { width: 20px; text-align: center; }
+        .switch { position: relative; width: 44px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .switch .slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background: #ccc; border-radius: 24px; transition: 0.3s;
+        }
+        .switch .slider:before {
+            content: ""; position: absolute; height: 18px; width: 18px;
+            left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: 0.3s;
+        }
+        input:checked + .slider { background: var(--primary); }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        /* TOAST */
+        .toast {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(80px);
+            background: var(--card-bg); color: var(--text); padding: 10px 20px;
+            border-radius: 50px; box-shadow: var(--shadow);
+            display: flex; align-items: center; gap: 8px; font-weight: 600;
+            z-index: 600; transition: transform 0.3s;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .toast.success { border: 2px solid var(--success); }
+        .toast.error { border: 2px solid var(--danger); }
+
+        /* RESPONSIVE */
+        @media (max-width: 600px) {
+            .start-title { font-size: 2rem; }
+            .q-text { font-size: 1.1rem; }
+            .options-grid { grid-template-columns: 1fr; }
+            .option-btn { padding: 12px; font-size: 0.9rem; }
+            .levels-container { grid-template-columns: 1fr; max-width: 250px; }
+            .level-card { padding: 10px; display: flex; align-items: center; gap: 10px; text-align: right; }
+            .level-icon { font-size: 1.5rem; margin: 0; }
+        }
+
+        /* CONFETTI */
+        .confetti {
+            position: fixed; width: 8px; height: 8px; background: var(--secondary);
+            border-radius: 50%; animation: fall 2.5s ease forwards; z-index: 700; pointer-events: none;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header class="header">
+        <div class="logo"><i class="fas fa-brain"></i><span>العباقرة</span></div>
+        <div class="header-right">
+            <div class="stat-badge"><i class="fas fa-coins"></i><span id="coinsVal">0</span></div>
+            <button class="icon-btn" onclick="toggleMenu()"><i class="fas fa-ellipsis-v"></i></button>
+        </div>
+    </header>
+
+    <!-- PAGES -->
+    <div class="pages-container">
+        <!-- START -->
+        <div id="pgStart" class="page active">
+            <div class="start-content">
+                <h1 class="start-title">🎮 مرحباً بك!</h1>
+                <p class="start-desc">اختبر معلوماتك وتحدى نفسك عبر 3 مستويات. اختر مستوى وابدأ!</p>
+                <div class="levels-container">
+                    <div class="level-card current" id="lvl1" onclick="selectLevel(1)">
+                        <div class="level-icon">🟢</div><div class="level-name">سهل</div>
+                    </div>
+                    <div class="level-card locked" id="lvl2" onclick="selectLevel(2)">
+                        <div class="level-icon">🟡</div><div class="level-name">متوسط</div>
+                        <i class="fas fa-lock" id="lock2" style="color:var(--danger);"></i>
+                    </div>
+                    <div class="level-card locked" id="lvl3" onclick="selectLevel(3)">
+                        <div class="level-icon">🔴</div><div class="level-name">صعب</div>
+                        <i class="fas fa-lock" id="lock3" style="color:var(--danger);"></i>
+                    </div>
+                </div>
+                <button class="start-btn" id="startBtn" onclick="playSelected()"><i class="fas fa-play"></i> ابدأ الآن</button>
+            </div>
+        </div>
+
+        <!-- QUESTION -->
+        <div id="pgQuestion" class="page">
+            <div class="question-wrapper">
+                <div class="q-header">
+                    <div class="q-counter" id="qNum">1</div>
+                    <div class="timer-box" id="timerBox"><i class="fas fa-clock"></i><span id="timerVal">30</span></div>
+                    <div class="lives-row" id="livesRow">
+                        <i class="fas fa-heart heart"></i><i class="fas fa-heart heart"></i><i class="fas fa-heart heart"></i>
+                    </div>
+                </div>
+                <div class="q-body" id="qBody">
+                    <div class="q-text" id="qText">السؤال يظهر هنا...</div>
+                    <div class="options-grid" id="optsGrid"></div>
+                </div>
+                <div class="help-row">
+                    <button class="help-btn" id="btn50" onclick="help50()"><i class="fas fa-eye-slash"></i><span>50/50</span><small style="font-size:0.7rem;opacity:0.7;">-10</small></button>
+                    <button class="help-btn" id="btnSolve" onclick="helpSolve()"><i class="fas fa-lightbulb"></i><span>حل تلقائي</span><small style="font-size:0.7rem;opacity:0.7;">-20</small></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- COMPLETE -->
+        <div id="pgComplete" class="page">
+            <div class="complete-content">
+                <div class="trophy-icon">🏆</div>
+                <h2 class="comp-title" id="compTitle">تهانينا! أكملت المستوى</h2>
+                <div class="reward-box"><i class="fas fa-coins"></i><span id="compReward">+100</span> عملة مكافأة</div>
+                <div class="stats-box">
+                    <div class="stat-item"><div class="stat-num" id="compCorrect">0</div><div class="stat-lbl">إجابات صحيحة</div></div>
+                    <div class="stat-item"><div class="stat-num" id="compScore">0</div><div class="stat-lbl">النقاط</div></div>
+                </div>
+                <button class="comp-btn" id="compBtn" onclick="nextLevel()">المستوى التالي</button>
+                <button class="home-btn" onclick="goHome()">القائمة الرئيسية</button>
+            </div>
+        </div>
+
+        <!-- GAME OVER -->
+        <div id="pgOver" class="page">
+            <div class="over-content">
+                <div class="over-icon">💔</div>
+                <h2 class="over-title">انتهت المحاولات</h2>
+                <p class="over-text">لا تقلق، حاول مرة أخرى!</p>
+                <div class="stats-box">
+                    <div class="stat-item"><div class="stat-num" id="overLevel">1</div><div class="stat-lbl">المستوى</div></div>
+                    <div class="stat-item"><div class="stat-num" id="overCoins">0</div><div class="stat-lbl">العملات</div></div>
+                </div>
+                <button class="retry-btn" onclick="retryLevel()"><i class="fas fa-redo"></i> حاول مرة أخرى</button>
+                <button class="home-btn" onclick="goHome()">القائمة الرئيسية</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- VICTORY MODAL -->
+    <div id="victoryModal" class="victory-modal">
+        <div class="victory-box">
+            <div class="victory-icon">🎉👑</div>
+            <h2 class="victory-title">أنت بطل العباقره! 🏆</h2>
+            <p class="victory-text">تهانينا! لقد أكملت جميع مستويات اللعبة بنجاح وأثبتت أنك عبقري حقيقي! 🧠✨</p>
+            <p style="color:var(--primary);font-weight:600;margin-bottom:15px;">📩 أرسل رسالة للمطور لإخباره بإنجازك:</p>
+            <a href="https://wa.me/249118944652?text=مرحباً!%20لقد%20فزت%20في%20لعبة%20العباقره%20🎮🏆%20وأكملت%20جميع%20المستويات!%20شكراً%20على%20اللعبة%20الممتعة!" target="_blank" class="whatsapp-btn">
+                <i class="fab fa-whatsapp"></i> إرسال عبر واتساب
+            </a>
+            <button class="victory-close" onclick="closeVictory()">شكراً، العودة للرئيسية</button>
+        </div>
+    </div>
+
+    <!-- MENU MODAL -->
+    <div id="menuModal" class="modal-overlay" onclick="closeMenuOutside(event)">
+        <div class="modal-box">
+            <div class="modal-head"><h3>⚙️ الإعدادات</h3><button class="close-btn" onclick="toggleMenu()">×</button></div>
+            <div class="setting-item" onclick="toggleTheme()"><span><i class="fas fa-moon"></i><span id="themeLabel">الوضع الليلي</span></span><label class="switch"><input type="checkbox" id="themeSwitch"><span class="slider"></span></label></div>
+            <div class="setting-item" onclick="toggleLang()"><span><i class="fas fa-language"></i><span id="langLabel">اللغة: العربية</span></span><span id="langIcon">🇸🇦</span></div>
+            <div class="setting-item" onclick="resetGame()"><span><i class="fas fa-redo"></i> إعادة اللعبة</span></div>
+            <div class="setting-item" onclick="showHelp()"><span><i class="fas fa-question-circle"></i> مساعدة</span></div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="toast"><span id="toastMsg"></span></div>
+
+    <script>
+        // ==================== QUESTIONS ====================
+        const Q = {
+            1: [
+                {q:"ما هي عاصمة فرنسا؟", a:"باريس", o:["لندن","برلين","باريس","روما"]},
+                {q:"أي قارة تقع فيها مصر؟", a:"أفريقيا", o:["آسيا","أفريقيا","أوروبا","أمريكا"]},
+                {q:"ما هي عاصمة السعودية؟", a:"الرياض", o:["جدة","الرياض","مكة","المدينة"]},
+                {q:"كم عدد قارات العالم؟", a:"7", o:["5","6","7","8"]},
+                {q:"ما هي عاصمة الإمارات؟", a:"أبوظبي", o:["دبي","أبوظبي","الشارقة","عجمان"]},
+                {q:"أي بحر يفصل بين السعودية ومصر؟", a:"البحر الأحمر", o:["البحر الأبيض","البحر الأحمر","الخليج العربي","بحر قزوين"]},
+                {q:"ما هي عاصمة الأردن؟", a:"عمّان", o:["الزرقاء","عمّان","إربد","العقبة"]},
+                {q:"في أي دولة تقع أهرامات الجيزة؟", a:"مصر", o:["السودان","مصر","المغرب","تونس"]},
+                {q:"ما هي عاصمة قطر؟", a:"الدوحة", o:["الوكرة","الدوحة","الخور","أم صلال"]},
+                {q:"ما هو أطول نهر في العالم؟", a:"النيل", o:["الأمازون","النيل","الفرات","دجلة"]},
+                {q:"ما هي عاصمة الكويت؟", a:"الكويت", o:["الأحمدي","الكويت","الجهراء","الفروانية"]},
+                {q:"في أي قارة تقع البرازيل؟", a:"أمريكا الجنوبية", o:["أمريكا الشمالية","أمريكا الجنوبية","أفريقيا","آسيا"]},
+                {q:"ما هي عاصمة البحرين؟", a:"المنامة", o:["المحرق","المنامة","رفاع","مدينة عيسى"]},
+                {q:"ما هو أكبر محيط في العالم؟", a:"المحيط الهادئ", o:["الأطلسي","الهندي","الهادئ","المتجمد"]},
+                {q:"ما هي عاصمة عُمان؟", a:"مسقط", o:["صلالة","مسقط","صحار","نزوى"]},
+                {q:"ما هي عاصمة لبنان؟", a:"بيروت", o:["طرابلس","بيروت","صيدا","جبيل"]},
+                {q:"ما هي عاصمة العراق؟", a:"بغداد", o:["البصرة","بغداد","الموصل","أربيل"]},
+                {q:"أي قارة هي الأكبر مساحة؟", a:"آسيا", o:["أفريقيا","آسيا","أمريكا الشمالية","أوروبا"]},
+                {q:"ما هي عاصمة سوريا؟", a:"دمشق", o:["حلب","دمشق","حمص","اللاذقية"]},
+                {q:"ما هي عاصمة اليمن؟", a:"صنعاء", o:["عدن","صنعاء","تعز","المكلا"]},
+                {q:"ما هي عاصمة ليبيا؟", a:"طرابلس", o:["بنغازي","طرابلس","مصراتة","سبها"]},
+                {q:"ما هي عاصمة تونس؟", a:"تونس", o:["صفاقس","تونس","سوسة","قيروان"]},
+                {q:"ما هي عاصمة الجزائر؟", a:"الجزائر", o:["وهران","الجزائر","قسنطينة","عنابة"]},
+                {q:"ما هي عاصمة المغرب؟", a:"الرباط", o:["الدار البيضاء","الرباط","فاس","مراكش"]},
+                {q:"ما هي عاصمة السودان؟", a:"الخرطوم", o:["أم درمان","الخرطوم","بورتسودان","الأبيض"]},
+                {q:"ما هي عاصمة الصومال؟", a:"مقديشو", o:["مقديشو","هرجيسا","كسمايو","بيدوا"]},
+                {q:"ما هي عاصمة جيبوتي؟", a:"جيبوتي", o:["علي صبيح","جيبوتي","أوبوك","دخيل"]},
+                {q:"ما هي عاصمة جزر القمر؟", a:"موروني", o:["موروني","موتسامودو","فومبوني","دوموني"]},
+                {q:"ما هي عاصمة فلسطين؟", a:"القدس", o:["غزة","القدس","رام الله","نابلس"]},
+                {q:"كم عدد أيام السنة العادية؟", a:"365", o:["360","364","365","366"]},
+                {q:"ما هو لون العلم السعودي؟", a:"أخضر", o:["أحمر","أخضر","أبيض","أسود"]},
+                {q:"ما هو الحيوان الملقب بملك الغابة؟", a:"الأسد", o:["النمر","الأسد","الفيل","الدب"]},
+                {q:"ما هي أكبر جزيرة في العالم؟", a:"غرينلاند", o:["أستراليا","غرينلاند","مدغشقر","بورنيو"]},
+                {q:"كم عدد ألوان قوس قزح؟", a:"7", o:["5","6","7","8"]},
+                {q:"ما هو أسرع حيوان بري؟", a:"الفهد", o:["الأسد","الفهد","النمر","الغزال"]}
+            ],
+            2: [
+                {q:"كم عدد لاعبي فريق كرة القدم في الملعب؟", a:"11", o:["9","10","11","12"]},
+                {q:"أي منتخب فاز بكأس العالم 2022؟", a:"الأرجنتين", o:["فرنسا","الأرجنتين","البرازيل","ألمانيا"]},
+                {q:"من هو الهداف التاريخي لكأس العالم؟", a:"ميروسلاف كلوزه", o:["رونالدو","ميروسلاف كلوزه","بيليه","مولر"]},
+                {q:"أي نادي يلعب فيه ليونيل ميسي حالياً؟", a:"إنتر ميامي", o:["برشلونة","بي إس جي","إنتر ميامي","مانشستر سيتي"]},
+                {q:"كم دقيقة مدة مباراة كرة القدم؟", a:"90", o:["60","75","90","120"]},
+                {q:"أي دول تستضيف كأس العالم 2030؟", a:"المغرب وإسبانيا والبرتغال", o:["السعودية","أمريكا","المغرب وإسبانيا والبرتغال","الصين"]},
+                {q:"من هو أفضل لاعب في العالم 2023؟", a:"ليونيل ميسي", o:["هالاند","مبابي","ليونيل ميسي","دي بروين"]},
+                {q:"ما هو لقب المنتخب السعودي؟", a:"الصقور الخضراء", o:["النمور","الصقور الخضراء","الأسود","النسور"]},
+                {q:"أي نادي يسمى 'الشياطين الحمر'؟", a:"مانشستر يونايتد", o:["ليفربول","مانشستر يونايتد","تشيلسي","أرسنال"]},
+                {q:"كم عدد مرات فوز البرازيل بكأس العالم؟", a:"5", o:["3","4","5","6"]},
+                {q:"من هو مدرب ريال مدريد الحالي؟", a:"كارلو أنشيلوتي", o:["زيدان","أنشيلوتي","مورينيو","غوارديولا"]},
+                {q:"ما هو ملعب برشلونة؟", a:"كامب نو", o:["سانتياغو برنابيو","كامب نو","الأولد ترافورد","سان سيرو"]},
+                {q:"ما هي جنسية محمد صلاح؟", a:"مصري", o:["سعودي","مصري","مغربي","تونسي"]},
+                {q:"من هو مؤسس شركة مايكروسوفت؟", a:"بيل غيتس", o:["ستيف جوبز","بيل غيتس","إيلون ماسك","مارك زوكربيرغ"]},
+                {q:"ما هي عاصمة اليابان؟", a:"طوكيو", o:["سيول","طوكيو","بكين","بانكوك"]},
+                {q:"من غنى أغنية 'Thriller'؟", a:"مايكل جاكسون", o:["برنس","مايكل جاكسون","إلفيس","مادونا"]},
+                {q:"ما هو اسم أول فيلم في سلسلة هاري بوتر؟", a:"حجر الفيلسوف", o:["غرفة الأسرار","حجر الفيلسوف","سجين أزكابان","كأس النار"]},
+                {q:"ما هي العملة الرسمية لليابان؟", a:"الين", o:["اليوان","الين","الوون","الدولار"]},
+                {q:"ما هو الكوكب الأحمر؟", a:"المريخ", o:["الزهرة","المريخ","المشتري","زحل"]},
+                {q:"من كتب رواية 'روميو وجولييت'؟", a:"شكسبير", o:["ديكنز","شكسبير","تولستوي","همنغواي"]},
+                {q:"ما هي عاصمة تركيا؟", a:"أنقرة", o:["إسطنبول","أنقرة","إزمير","أضنة"]},
+                {q:"كم عدد عظام جسم الإنسان البالغ؟", a:"206", o:["196","206","216","226"]},
+                {q:"من هو مخترع المصباح الكهربائي؟", a:"توماس إديسون", o:["نيكولا تسلا","إديسون","أينشتاين","نيوتن"]},
+                {q:"ما هي أكبر دولة في العالم مساحة؟", a:"روسيا", o:["كندا","الصين","أمريكا","روسيا"]},
+                {q:"من هو أول إنسان صعد للقمر؟", a:"نيل أرمسترونغ", o:["باز ألدرين","نيل أرمسترونغ","يوري جاجارين","جون غلين"]},
+                {q:"ما هو أطول جبل في العالم؟", a:"إفرست", o:["K2","إفرست","كيليمانجارو","الألب"]},
+                {q:"ما هي عاصمة أستراليا؟", a:"كانبيرا", o:["سيدني","ملبورن","كانبيرا","بريزبان"]},
+                {q:"ما هو لقب المنتخب المصري؟", a:"الفراعنة", o:["الفراعنة","النسور","الثيران","الأسود"]},
+                {q:"ما هي عاصمة كوريا الجنوبية؟", a:"سيول", o:["بيونغيانغ","سيول","طوكيو","أوساكا"]},
+                {q:"ما هي عاصمة اليونان؟", a:"أثينا", o:["إسطنبول","أثينا","روما","فيينا"]},
+                {q:"كم عدد حواس الإنسان؟", a:"5", o:["4","5","6","7"]},
+                {q:"ما هو الحيوان الذي يسمى 'سفينة الصحراء'؟", a:"الجمل", o:["الحصان","الجمل","الحمار","الماعز"]},
+                {q:"ما هو العنصر الكيميائي رمزه O؟", a:"الأكسجين", o:["الذهب","الأكسجين","الحديد","الفضة"]},
+                {q:"ما هو الغاز الذي نتنفسه؟", a:"الأكسجين", o:["النيتروجين","الأكسجين","ثاني أكسيد الكربون","الهيدروجين"]},
+                {q:"ما هي عاصمة إيران؟", a:"طهران", o:["بغداد","طهران","كابول","دمشق"]}
+            ],
+            3: [
+                {q:"ما هي عاصمة كندا؟", a:"أوتاوا", o:["تورونتو","فانكوفر","أوتاوا","مونتريال"]},
+                {q:"من هو مخترع الهاتف؟", a:"غراهام بيل", o:["إديسون","غراهام بيل","ماركوني","تسلا"]},
+                {q:"ما هو البحر الذي لا يوجد به ملح؟", a:"البحر الميت", o:["البحر الأحمر","البحر الأبيض","البحر الميت","بحر قزوين"]},
+                {q:"ما هي عاصمة نيوزيلندا؟", a:"ويلينغتون", o:["أوكلاند","ويلينغتون","كرايستشيرش","هاميلتون"]},
+                {q:"من هو صاحب لوحة 'الموناليزا'؟", a:"ليوناردو دا فينشي", o:["مايكل أنجلو","ليوناردو دا فينشي","بيكاسو","فان جوخ"]},
+                {q:"ما هي أصغر دولة في العالم؟", a:"الفاتيكان", o:["موناكو","الفاتيكان","سان مارينو","ليختنشتاين"]},
+                {q:"ما هي عاصمة فنلندا؟", a:"هلسنكي", o:["ستوكهولم","أوسلو","هلسنكي","كوبنهاغن"]},
+                {q:"كم عدد كواكب المجموعة الشمسية؟", a:"8", o:["7","8","9","10"]},
+                {q:"ما هو النهر الذي يمر عبر باريس؟", a:"السين", o:["التايمز","السين","الدانوب","الراين"]},
+                {q:"من هو أول خليفة راشد؟", a:"أبو بكر الصديق", o:["عمر بن الخطاب","أبو بكر الصديق","عثمان بن عفان","علي بن أبي طالب"]},
+                {q:"ما هي عاصمة النرويج؟", a:"أوسلو", o:["ستوكهولم","أوسلو","هلسنكي","ريكيافيك"]},
+                {q:"ما هي العملة الرسمية للمملكة المتحدة؟", a:"الجنيه الإسترليني", o:["اليورو","الدولار","الجنيه الإسترليني","الفرنك"]},
+                {q:"ما هو اسم أطول نهر في أوروبا؟", a:"الفولغا", o:["الدانوب","الفولغا","الراين","التايمز"]},
+                {q:"ما هي عاصمة السويد؟", a:"ستوكهولم", o:["أوسلو","ستوكهولم","هلسنكي","كوبنهاغن"]},
+                {q:"ما هو الكوكب الأقرب للشمس؟", a:"عطارد", o:["الزهرة","عطارد","الأرض","المريخ"]},
+                {q:"ما هي عاصمة أيسلندا؟", a:"ريكيافيك", o:["أوسلو","هلسنكي","ريكيافيك","كوبنهاغن"]},
+                {q:"ما هو اسم النظرية التي طورها داروين؟", a:"التطور", o:["النسبية","التطور","الجاذبية","الكم"]},
+                {q:"ما هو الرمز الكيميائي للذهب؟", a:"Au", o:["Ag","Au","Fe","Cu"]},
+                {q:"من هو أول من طاف حول الأرض؟", a:"فرديناند ماجلان", o:["كريستوفر كولومبوس","فرديناند ماجلان","فاسكو دا غاما","أمريكو فيسبوتشي"]},
+                {q:"ما هو أطول نهر في آسيا؟", a:"اليانغتسي", o:["النيل","اليانغتسي","الغانج","ميكونغ"]},
+                {q:"ما هو اسم أول قمر صناعي في التاريخ؟", a:"سبوتنيك 1", o:["أبولو","سبوتنيك 1","فانجارد","إكسبلورر"]},
+                {q:"ما هي العملة الرسمية لسويسرا؟", a:"الفرنك السويسري", o:["اليورو","الدولار","الفرنك السويسري","الجنيه"]},
+                {q:"ما هو العنصر الأكثر وفرة في الكون؟", a:"الهيدروجين", o:["الهيليوم","الهيدروجين","الأكسجين","الكربون"]},
+                {q:"من هو مخترع الطباعة؟", a:"يوهانس غوتنبرغ", o:["ليوناردو دا فينشي","يوهانس غوتنبرغ","نيوتن","غاليليو"]},
+                {q:"ما هو اسم أضخم حيوان على الأرض؟", a:"الحوت الأزرق", o:["الفيل","الحوت الأزرق","الزرافة","القرش"]},
+                {q:"ما هي عاصمة إندونيسيا؟", a:"جاكرتا", o:["جاكرتا","كوالالمبور","مانيلا","بانكوك"]},
+                {q:"ما هي عاصمة تايلاند؟", a:"بانكوك", o:["هانوي","بانكوك","مانيلا","سنغافورة"]},
+                {q:"ما هي عاصمة الفلبين؟", a:"مانيلا", o:["جاكرتا","مانيلا","كوالالمبور","بانكوك"]},
+                {q:"ما هي عاصمة فيتنام؟", a:"هانوي", o:["هو تشي منه","هانوي","بانكوك","فنتيان"]},
+                {q:"ما هي عاصمة ميانمار؟", a:"نايبيداو", o:["يانغون","نايبيداو","بنوم بنه","فيينتيان"]}
+            ]
+        };
+
+        // ==================== GAME STATE ====================
+        let S = { coins: 0, level: 1, unlocked: 1, qIdx: 0, lives: 3, score: 0, answered: false, questions: [], theme: 'light', lang: 'ar' };
+        let timer = null, timeLeft = 30, selectedLvl = 1;
+
+        // ==================== INIT ====================
+        document.addEventListener('DOMContentLoaded', () => { load(); updateUI(); renderLevels(); });
+
+        function load() {
+            const d = localStorage.getItem('geniuses');
+            if (d) { const s = JSON.parse(d); Object.assign(S, s); }
+            document.documentElement.setAttribute('data-theme', S.theme);
+            document.documentElement.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
+        }
+        function save() { localStorage.setItem('geniuses', JSON.stringify({ coins: S.coins, unlocked: S.unlocked, level: S.level, theme: S.theme, lang: S.lang })); }
+        function updateUI() { document.getElementById('coinsVal').textContent = S.coins; }
+
+        function renderLevels() {
+            for (let i = 1; i <= 3; i++) {
+                const c = document.getElementById('lvl' + i);
+                c.className = 'level-card';
+                if (i > S.unlocked) c.classList.add('locked');
+                else if (i < S.level) c.classList.add('completed');
+                else c.classList.add('current');
+            }
+        }
+
+        // ==================== NAVIGATION ====================
+        function showPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+        function goHome() { showPage('pgStart'); renderLevels(); updateUI(); }
+
+        // ==================== START GAME ====================
+        function selectLevel(lvl) {
+            if (lvl > S.unlocked) return;
+            selectedLvl = lvl;
+            renderLevels();
+            document.querySelectorAll('.level-card').forEach(c => c.style.boxShadow = 'none');
+            document.getElementById('lvl' + lvl).style.boxShadow = '0 0 20px rgba(99,102,241,0.4)';
+        }
+        function playSelected() { startLevel(selectedLvl); }
+
+        function startLevel(lvl) {
+            if (lvl > S.unlocked) return;
+            S.level = lvl; S.qIdx = 0; S.lives = 3; S.score = 0; S.answered = false;
+            const pool = Q[lvl];
+            S.questions = shuffle([...pool]).slice(0, 10);
+            showPage('pgQuestion');
+            showQ();
+        }
+
+        function showQ() {
+            clearInterval(timer);
+            S.answered = false; timeLeft = 30;
+            document.getElementById('btn50').disabled = false;
+            document.getElementById('btnSolve').disabled = false;
+
+            const q = S.questions[S.qIdx];
+            document.getElementById('qNum').textContent = S.qIdx + 1;
+            
+            const qText = document.getElementById('qText');
+            qText.textContent = q.q;
+            qText.classList.remove('slide-out', 'slide-in');
+            
+            const grid = document.getElementById('optsGrid');
+            grid.innerHTML = '';
+            const letters = ['أ', 'ب', 'ج', 'د'];
+            const opts = shuffle([...q.o]);
+            opts.forEach((opt, i) => {
+                const btn = document.createElement('div');
+                btn.className = 'option-btn';
+                btn.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${opt}</span>`;
+                btn.onclick = () => pick(i, opt, q.a);
+                grid.appendChild(btn);
+            });
+
+            updateLives(); updateTimer();
+            timer = setInterval(() => { timeLeft--; updateTimer(); if (timeLeft <= 0) timeout(); }, 1000);
+        }
+
+        function updateTimer() {
+            const el = document.getElementById('timerVal');
+            const box = document.getElementById('timerBox');
+            el.textContent = timeLeft;
+            box.classList.toggle('warning', timeLeft <= 5);
+        }
+        function updateLives() {
+            const row = document.getElementById('livesRow');
+            row.innerHTML = '';
+            for (let i = 0; i < 3; i++) row.innerHTML += `<i class="fas fa-heart heart ${i >= S.lives ? 'lost' : ''}"></i>`;
+        }
+
+        // ==================== ANSWER ====================
+        function pick(idx, selected, correct) {
+            if (S.answered) return;
+            clearInterval(timer); S.answered = true;
+            const btns = document.querySelectorAll('.option-btn');
+            btns.forEach(b => b.classList.add('disabled'));
+
+            if (selected === correct) {
+                btns[idx].classList.add('correct');
+                S.score += 20; S.coins += 20;
+                toast('✅ إجابة صحيحة! +20 عملة', 'success');
+                confetti();
+            } else {
+                btns[idx].classList.add('wrong');
+                btns.forEach(b => { if (b.querySelector('span:last-child').textContent === correct) b.classList.add('correct'); });
+                S.lives--;
+                toast('❌ إجابة خاطئة!', 'error');
+            }
+            updateLives(); updateUI(); save();
+            setTimeout(() => { if (S.lives <= 0) showPage('pgOver'); else transNext(); }, 600);
+        }
+
+        function timeout() {
+            if (S.answered) return;
+            clearInterval(timer); S.answered = true; S.lives--;
+            const q = S.questions[S.qIdx];
+            document.querySelectorAll('.option-btn').forEach(b => {
+                b.classList.add('disabled');
+                if (b.querySelector('span:last-child').textContent === q.a) b.classList.add('correct');
+            });
+            updateLives(); updateUI(); save();
+            toast('⏰ انتهى الوقت!', 'error');
+            setTimeout(() => { if (S.lives <= 0) showPage('pgOver'); else transNext(); }, 600);
+        }
+
+        function transNext() {
+            S.qIdx++;
+            if (S.qIdx >= 10) { showPage('pgComplete'); showComplete(); }
+            else { showNextQuestionWithAnimation(); }
+        }
+
+        function showNextQuestionWithAnimation() {
+            const qBody = document.getElementById('qBody');
+            
+            // Slide out old question
+            qBody.style.animation = 'slideOut 0.3s ease forwards';
+            
+            setTimeout(() => {
+                showQ(); // Load new question
+                
+                // Reset and slide in
+                qBody.style.animation = 'none';
+                void qBody.offsetHeight; // Trigger reflow
+                
+                // Slide in from opposite direction
+                if (S.lang === 'ar') {
+                    qBody.style.animation = 'slideIn 0.4s ease forwards';
+                } else {
+                    qBody.style.animation = 'slideInRight 0.4s ease forwards';
+                }
+                
+                setTimeout(() => {
+                    qBody.style.animation = 'none';
+                }, 400);
+            }, 300);
+        }
+
+        function showComplete() {
+            document.getElementById('compTitle').textContent = `أنت عبقري! أكملت المستوى ${S.level}`;
+            document.getElementById('compCorrect').textContent = Math.round(S.score / 20);
+            document.getElementById('compScore').textContent = S.score;
+            const reward = S.level * 100;
+            S.coins += reward;
+            document.getElementById('compReward').textContent = '+' + reward;
+            document.getElementById('overLevel').textContent = S.level;
+            document.getElementById('overCoins').textContent = S.coins;
+            if (S.level < 3 && S.level >= S.unlocked) S.unlocked = S.level + 1;
+            document.getElementById('compBtn').style.display = S.level < 3 ? 'block' : 'none';
+            updateUI(); save();
+            confetti();
+        }
+
+        function nextLevel() {
+            if (S.level < 3) startLevel(S.level + 1);
+            else showVictory();
+        }
+        function retryLevel() { startLevel(S.level); }
+
+        // ==================== VICTORY MODAL ====================
+        function showVictory() {
+            document.getElementById('victoryModal').classList.add('active');
+            confetti(); setTimeout(() => confetti(), 300);
+        }
+        function closeVictory() {
+            document.getElementById('victoryModal').classList.remove('active');
+            goHome();
+        }
+
+        // ==================== HELP ====================
+        function help50() {
+            if (S.answered || S.coins < 10) { if (S.coins < 10) toast('❌ عملات غير كافية!', 'error'); return; }
+            S.coins -= 10; document.getElementById('btn50').disabled = true;
+            const q = S.questions[S.qIdx];
+            const btns = [...document.querySelectorAll('.option-btn')].filter(b => b.querySelector('span:last-child').textContent !== q.a);
+            for (let i = 0; i < 2 && i < btns.length; i++) btns[i].classList.add('hidden');
+            updateUI(); save();
+        }
+        function helpSolve() {
+            if (S.answered || S.coins < 20) { if (S.coins < 20) toast('❌ عملات غير كافية!', 'error'); return; }
+            S.coins -= 20; document.getElementById('btnSolve').disabled = true;
+            const q = S.questions[S.qIdx];
+            document.querySelectorAll('.option-btn').forEach(b => {
+                b.classList.add('disabled');
+                if (b.querySelector('span:last-child').textContent === q.a) b.classList.add('correct');
+            });
+            S.answered = true; S.score += 20; S.coins += 20;
+            clearInterval(timer); updateUI(); save(); toast('✨ تم الحل!', 'success'); confetti();
+            setTimeout(() => { if (S.lives <= 0) showPage('pgOver'); else transNext(); }, 600);
+        }
+
+        // ==================== MENU ====================
+        function toggleMenu() {
+            const m = document.getElementById('menuModal');
+            m.classList.toggle('active');
+            document.getElementById('themeSwitch').checked = S.theme === 'dark';
+        }
+        function closeMenuOutside(e) { if (e.target.id === 'menuModal') toggleMenu(); }
+        function toggleTheme() {
+            S.theme = S.theme === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', S.theme);
+            save();
+        }
+        function toggleLang() {
+            S.lang = S.lang === 'ar' ? 'en' : 'ar';
+            document.documentElement.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
+            document.documentElement.lang = S.lang;
+            document.getElementById('langIcon').textContent = S.lang === 'ar' ? '🇸🇦' : '🇬🇧';
+            save();
+        }
+        function resetGame() { if (confirm('هل تريد إعادة اللعبة؟')) { localStorage.removeItem('geniuses'); location.reload(); } }
+        function showHelp() { alert('🎮 طريقة اللعب:\n\n• 3 مستويات: سهل - متوسط - صعب\n• 10 أسئلة عشوائية لكل مستوى\n• 30 ثانية لكل سؤال\n• 3 محاولات (قلوب)\n• +20 عملة لكل إجابة صحيحة\n• 50/50: حذف خيارين (-10 عملات)\n• حل تلقائي (-20 عملة)\n• 🏆 أكمل المستوى 3 لترسل رسالة للمطور!'); }
+
+        // ==================== UTILS ====================
+        function shuffle(arr) { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
+        function toast(msg, type = 'success') {
+            const t = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            t.className = `toast ${type} show`;
+            setTimeout(() => t.classList.remove('show'), 2000);
+        }
+        function confetti() {
+            const colors = ['#6366f1', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6'];
+            for (let i = 0; i < 30; i++) {
+                const c = document.createElement('div');
+                c.className = 'confetti';
+                c.style.left = Math.random() * 100 + 'vw';
+                c.style.background = colors[Math.floor(Math.random() * colors.length)];
+                c.style.animationDelay = Math.random() * 0.5 + 's';
+                document.body.appendChild(c);
+                setTimeout(() => c.remove(), 3000);
+            }
+        }
+    </script>
+</body>
+</html>
